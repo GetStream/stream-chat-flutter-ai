@@ -75,7 +75,7 @@ jobs:
 
       # `orderDependents`: stream_chat_flutter_ai is on pub.dev before its
       # dependents upload. A re-run skips packages already published.
-      - name: 📢 Release to pub.dev
+      - name: 📢 Publish to pub.dev
         id: publish
         if: github.event_name == 'push'
         run: melos run release:pub
