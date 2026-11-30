@@ -36,7 +36,7 @@ jobs:
   # Analysis on the oldest Flutter the packages support (the floor
   # stream_core_flutter sets). Also runs when the gate fails.
   analyze_legacy_versions:
-    name: Analyze on Flutter 3.44
+    name: Analyze on Oldest Supported Flutter
     needs: gate
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
     runs-on: ubuntu-latest
