@@ -17,6 +17,8 @@ concurrency:
   # A re-run of the same tag must not cancel a publish part-way through.
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   release:
     name: Publish to pub.dev
@@ -24,14 +26,12 @@ jobs:
     # the pub.dev environment. A manual run is a dry run and skips it.
     environment: ${{ github.event_name == 'push' && 'pub.dev' || '' }}
     permissions:
-      contents: read  # The release is created with the CI bot's app token
-      id-token: write # Required for authentication using OIDC
+      contents: read  # the GitHub Release is created with the CI bot's app token
+      id-token: write # OIDC auth to pub.dev
     runs-on:
       group: github-public-amd64
     timeout-minutes: 20
     steps:
-      # The release is created through the API with the app token below, so no
-      # step needs git credentials.
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,17 +42,18 @@ jobs:
       - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
       - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
       - name: 🔍 Verify Tag
@@ -67,23 +68,19 @@ jobs:
 
           echo "✅ $TAG matches every publishable package."
 
-      # Not `melos run lint:pub`: that skips versions already on pub.dev, so a
-      # manual run before the version bump would validate nothing. In the pub
-      # workspace a dependent resolves its sibling locally, so this passes
-      # before the sibling's new version is on pub.dev.
+      # Not `melos run lint:pub`, which skips versions already on pub.dev, so a
+      # manual run before the version bump would validate nothing.
       - name: 🌵 Dry Run
         run: melos exec --no-private --order-dependents --concurrency 1 --fail-fast -- flutter pub publish --dry-run
 
-      # Publishes dependencies first (`orderDependents`), so pub.dev already
-      # has stream_chat_flutter_ai X.Y.Z when the packages that depend on it
-      # upload. A re-run of this workflow skips packages already published.
+      # `orderDependents`: stream_chat_flutter_ai is on pub.dev before its
+      # dependents upload. A re-run skips packages already published.
       - name: 📢 Release to pub.dev
         id: publish
         if: github.event_name == 'push'
         run: melos run release:pub
 
-      # Shown only when the upload fails, which it does for a package's first
-      # version.
+      # pub.dev refuses a package's first version from CI.
       - name: 📝 First Release Notice
         if: failure() && steps.publish.outcome == 'failure'
         run: |
@@ -108,11 +105,13 @@ jobs:
           echo "prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
 
       - name: 🔑 Mint CI Bot Token
+        if: github.event_name == 'push'
         id: ci-bot-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
 
       - name: 🚀 Create GitHub Release
         if: github.event_name == 'push'

@@ -22,11 +22,9 @@ permissions:
   contents: read
 
 jobs:
-  # Decides whether the checks run: on every push, and on a pull request that is
-  # not a draft and changes a relevant path. A job skipped this way reports
-  # `success` to branch protection, while a workflow skipped by `on.paths` never
-  # reports and leaves a required check waiting forever. See
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending. Pushes and a failed gate run
+  # everything; drafts run nothing.
   gate:
     name: Check Relevant Changes
     uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
@@ -37,8 +35,6 @@ jobs:
         pubspec.yaml
         .github/workflows/stream_flutter_ai_workflow.yml
 
-  # The checks run when the gate fails too: a skipped job reports success, so
-  # skipping then would let a broken gate wave every pull request through.
   analyze:
     name: Analyze
     needs: gate
@@ -49,15 +45,15 @@ jobs:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
       - name: 📦 Install Tools
         run: flutter pub global activate melos
@@ -82,15 +78,15 @@ jobs:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
       - name: 📦 Install Tools
         run: flutter pub global activate melos
@@ -108,9 +104,7 @@ jobs:
     name: Test
     needs: gate
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
-    # The runner update_goldens renders on (its `render` job), so a golden that
-    # renders differently on another image can still be regenerated to match.
-    # Change both together.
+    # Same runner as update_goldens' render job; change both together.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -121,20 +115,20 @@ jobs:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
       - name: 📦 Install Tools
         run: |
           flutter pub global activate melos
-          flutter pub global activate remove_from_coverage
+          flutter pub global activate remove_from_coverage 2.0.0
 
       - name: 🧩 Bootstrap Workspace
         run: melos bootstrap

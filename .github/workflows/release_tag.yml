@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
 
-# No `concurrency` group: this runs on every push to `main`, so a group would let
-# the next merge cancel a release run before it tags. Overlapping runs are safe —
-# only a release commit gets past the job's `if`, and the tag check refuses to
-# tag twice.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false # never cancel a tag push in flight
+
+# The tag is pushed with the CI bot's app token.
+permissions: {}
 
 jobs:
   release:
@@ -18,9 +20,6 @@ jobs:
     runs-on:
       group: github-public-amd64
     timeout-minutes: 10
-    permissions:
-      contents: read  # The tag is pushed with the CI bot's app token
-
     steps:
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
@@ -28,6 +27,8 @@ jobs:
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          # Only what pushing tags needs; this token stays in git config.
+          permission-contents: write
 
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +41,6 @@ jobs:
       - name: 🏷️ Extract Version Tag
         id: extract_tag
         shell: bash
-        # Via env, not inline `${{ }}` — a commit message is untrusted input.
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |

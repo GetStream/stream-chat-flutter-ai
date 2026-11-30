@@ -141,8 +141,8 @@ The `GetStream` organization's IP allow list refuses every GitHub API call made 
 runners, reads included, and pushes with git. Checking out and OIDC (Codecov) work there. So jobs that only check
 out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP group
 (`github-public-amd64`), billed per minute, and stay small. `update_goldens` renders on `ubuntu-latest` and commits
-through stream-core-flutter's reusable `commit_artifact.yml`. Every action is pinned to a commit SHA, which Dependabot
-keeps current.
+through stream-core-flutter's reusable `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in
+a comment, which Dependabot keeps current.
 
 ## Releasing
 

@@ -25,17 +25,9 @@ updates:
       prefix: "ci(deps)"
 
   # Pub Packages
-  # This is a pub workspace, so the resolution is shared from the root — the
-  # root is listed alongside the members that declare the dependencies.
+  # A pub workspace: the root resolves every member.
   - package-ecosystem: "pub"
-    directories:
-      - "/"
-      - "/packages/stream_chat_flutter_ai"
-      - "/packages/stream_chat_flutter_ai/example"
-      - "/packages/stream_chat_flutter_ai_a2ui"
-      - "/packages/stream_chat_flutter_ai_a2ui/example"
-      - "/packages/stream_chat_flutter_ai_openui"
-      - "/packages/stream_chat_flutter_ai_openui/example"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10

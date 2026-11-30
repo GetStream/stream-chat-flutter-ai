@@ -1,8 +1,7 @@
 name: legacy_version_analyze
 
 env:
-  # Note: The versions below should be manually updated after a new stable
-  # version comes out.
+  # Bump after each new Flutter stable.
   flutter_version: "3.44.0"
 
 on:
@@ -10,8 +9,7 @@ on:
     branches:
       - main
   pull_request:
-    # ready_for_review: a draft's skipped check stays green otherwise, so a
-    # draft marked ready would merge unanalyzed until its next push.
+    # ready_for_review: re-check a draft once it's marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
@@ -24,11 +22,8 @@ permissions:
   contents: read
 
 jobs:
-  # Decides whether the analysis runs: on every push, and on a pull request that
-  # is not a draft and changes a package. A job skipped this way reports
-  # `success` to branch protection, while a workflow skipped by `on.paths` never
-  # reports and leaves a required check waiting forever. See
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending.
   gate:
     name: Check Package Changes
     uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
@@ -38,14 +33,8 @@ jobs:
         pubspec.yaml
         .github/workflows/legacy_version_analyze.yml
 
-  # Does a sanity check that the package at least passes analysis on the
-  # minimum Flutter version it claims to support (3.44.0, the floor
-  # `stream_core_flutter` sets).
-  # This is to minimize accidentally making changes that break old versions
-  # (which we don't commit to supporting, but don't want to actively break)
-  # without updating the constraints.
-  # Runs when the gate fails too: a skipped job reports success, so skipping
-  # then would let a broken gate wave every pull request through.
+  # Analysis on the oldest Flutter the packages support (the floor
+  # stream_core_flutter sets). Also runs when the gate fails.
   analyze_legacy_versions:
     name: Analyze on Flutter 3.44
     needs: gate
@@ -56,15 +45,15 @@ jobs:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
-      - name: 📊 Analyze and test packages
+      - name: 📊 Analyze and Test Packages
         uses: ./.github/actions/package_analysis

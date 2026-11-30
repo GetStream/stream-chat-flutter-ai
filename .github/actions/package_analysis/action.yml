@@ -1,5 +1,5 @@
 name: Package Analysis
-description: Bootstraps the workspace, then analyzes each package's lib/ and runs its non-golden tests.
+description: Bootstraps the workspace, then analyzes each package's lib/ and runs its non-golden tests. Install Flutter first.
 
 runs:
   using: "composite"
@@ -12,14 +12,8 @@ runs:
       shell: bash
       run: melos bootstrap --verbose
 
-    # Every package directly under packages/ — the examples sit one level
-    # deeper, so the glob skips them.
-    #
-    # Only analyze lib/; non-client code doesn't need to work on
-    # all supported legacy versions.
-    #
-    # `--exclude-tags golden` is why this doesn't need the committed CI
-    # goldens, which are pinned to the `test` job's Flutter version.
+    # Packages only (examples sit a level deeper), lib/ only; golden tests are
+    # skipped since the committed goldens are pinned to the `test` job's Flutter.
     - name: 🔍 Analyze and Test Packages
       shell: bash
       run: |
