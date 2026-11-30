@@ -18,12 +18,15 @@ permissions:
 
 jobs:
   conventional_pr_title:
+    name: Check PR Title
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: amannn/action-semantic-pull-request@v6.1.1
+      - name: 🏷️ Check PR Title
+        uses: amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f # v6.1.3
         with:
-          # `deps` matches the `chore(deps)` prefix Dependabot is configured
+          # `deps` matches the `ci(deps)` and `build(deps)` prefixes Dependabot is configured
           # with in .github/dependabot.yml.
           scopes: |
             ai
@@ -39,12 +42,15 @@ jobs:
 
   semantic_changelog_update:
     needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
+    name: Check Changelog Update
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     steps:
       # Only `ai`, `a2ui`, `openui` and `ondevice` are mapped, so `repo`/`docs`/`deps`
       # PRs aren't required to touch a CHANGELOG.
-      - uses: GetStream/verify-semantic-changelog-update@main
+      - name: 📝 Check Changelog Update
+        uses: GetStream/verify-semantic-changelog-update@566b49e5ce5f180280336053428f7e2338a4d496 # v1.1.0
         with:
           scopes: |
             {

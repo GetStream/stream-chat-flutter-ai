@@ -4,22 +4,25 @@
 version: 2
 updates:
   # GitHub Actions
-  # Updates workflow dependencies and groups them into a single PR
+  # Updates the SHA-pinned actions and groups them into a single PR
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" covers only .github/workflows; the composite actions need their own entry.
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # A release must be a week old before it is proposed, so a compromised one has time to be caught.
+    cooldown:
+      default-days: 7
     # Group all GitHub Actions updates into a single PR
     groups:
       all-actions:
         patterns: ["*"]
     commit-message:
-      prefix: "chore(deps)"
-    # Ignore patch updates to reduce noise
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-patch"]
+      # `ci`: changes to CI configuration, such as GitHub Actions.
+      prefix: "ci(deps)"
 
   # Pub Packages
   # This is a pub workspace, so the resolution is shared from the root — the
@@ -40,4 +43,5 @@ updates:
       all-dependencies:
         patterns: ["*"]
     commit-message:
-      prefix: "chore(deps)"
+      # `build`: changes to external dependencies.
+      prefix: "build(deps)"

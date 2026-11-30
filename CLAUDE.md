@@ -128,14 +128,21 @@ To see what CI will see: `CI=true melos run test:all`.
 
 ## CI
 
-`.github/workflows/stream_flutter_ai_workflow.yml` is the main workflow — a `gate` job (path
-filter + draft-PR check) feeding `analyze`, `format` and `test`. Jobs are skipped via
-`if: needs.gate.outputs.should_run` rather than `on.paths`, so skipped jobs still report success to
-branch protection.
+`.github/workflows/stream_flutter_ai_workflow.yml` is the main workflow — a `gate` job (stream-core-flutter's
+reusable `detect_changes.yml`) feeding `analyze`, `format` and `test`. Jobs are skipped by their `if:` rather
+than `on.paths`, so skipped jobs still report success to branch protection, and they still run when the gate
+fails.
 
 Other workflows: `legacy_version_analyze` / `beta_version_analyze` (the minimum supported Flutter, 3.44.0, and beta,
 sharing `.github/actions/package_analysis`), `pr_title` (conventional-commit enforcement),
 `update_goldens` (manual), and the two release workflows below.
+
+The `GetStream` organization's IP allow list refuses every GitHub API call made with a token from GitHub's standard
+runners, reads included, and pushes with git. Checking out and OIDC (Codecov) work there. So jobs that only check
+out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP group
+(`github-public-amd64`), billed per minute, and stay small. `update_goldens` renders on `ubuntu-latest` and commits
+through stream-core-flutter's reusable `commit_artifact.yml`. Every action is pinned to a commit SHA, which Dependabot
+keeps current.
 
 ## Releasing
 
