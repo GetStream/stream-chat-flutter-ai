@@ -27,7 +27,7 @@ jobs:
   # everything; drafts run nothing.
   gate:
     name: Check Relevant Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
     with:
       paths: |
         packages/**
@@ -39,7 +39,7 @@ jobs:
     name: Analyze
     needs: gate
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -72,7 +72,7 @@ jobs:
     name: Format
     needs: gate
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -105,7 +105,7 @@ jobs:
     needs: gate
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
     # Same runner as update_goldens' render job; change both together.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: read
