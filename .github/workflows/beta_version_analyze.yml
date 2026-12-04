@@ -13,7 +13,7 @@ jobs:
   # Catches breaking changes in the next Flutter beta early.
   analyze_beta_versions:
     name: Analyze on Flutter Beta
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
