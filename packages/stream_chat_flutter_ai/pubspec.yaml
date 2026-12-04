@@ -35,39 +35,39 @@ dependencies:
   # package's own public API (`ChatComposerSendCallback`, and
   # `ChatComposerController.attachments`) and is re-exported from the barrel file.
   cross_file: ^0.3.5
-  fl_chart: ^1.2.0
+  fl_chart: ^1.3.2
   flutter:
     sdk: flutter
   flutter_markdown_plus: ^1.0.7
-  image_picker: ^1.2.2
+  image_picker: ^1.2.4
   # Depended on directly, not just via flutter_markdown_plus: the `pre` element
   # builder and the LaTeX syntaxes in `src/markdown/` work against `md.Element`,
   # `md.BlockSyntax` and `md.InlineSyntax`.
   markdown: ^7.3.1
   # Marks the install id's file as excluded from backups on iOS and macOS.
-  objective_c: ^9.3.0
+  objective_c: ^9.6.4
   # Finds the directory the install id's file is kept in.
   path_provider: ^2.1.5
-  photo_manager: ^3.9.0
+  photo_manager: ^3.12.0
   share_plus: ^13.3.1
-  speech_to_text: ^7.0.0
+  speech_to_text: ^7.5.0
   stream_core_flutter: ^0.5.4
   # Opens the web and email links of a reply's generated UI, unless the app
   # opens them itself.
   url_launcher: ^6.3.2
   uuid: ^4.5.1
   # Keeps the install id in `localStorage` on the web.
-  web: ^1.1.0
+  web: ^1.1.2
 
 dev_dependencies:
-  alchemist: ^0.14.0
+  alchemist: ^0.15.0
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
   path_provider_platform_interface: ^2.1.0
   plugin_platform_interface: ^2.1.0
   share_plus_platform_interface: ^7.2.0
-  speech_to_text_platform_interface: ^2.4.0
+  speech_to_text_platform_interface: ^2.5.0
   url_launcher_platform_interface: ^2.3.2
 
 # This package supports all platforms listed below.
