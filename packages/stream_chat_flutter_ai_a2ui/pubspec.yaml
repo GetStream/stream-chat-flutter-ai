@@ -36,7 +36,7 @@ dependencies:
   # rest of the package. Kept below 0.8.0, whose changes may be breaking.
   a2ui_core: ">=0.5.0 <0.8.0"
   # Hosts the controls of the videos agents place in their replies.
-  chewie: ^1.13.1
+  chewie: ^1.18.1
   # Deep equality for the package's value types that hold JSON.
   collection: ^1.19.0
   flutter:
@@ -44,7 +44,7 @@ dependencies:
   # The Markdown of text components, as the core package draws Markdown.
   flutter_markdown_plus: ^1.0.7
   # The icons an agent draws with an SVG path.
-  flutter_svg: ^2.3.0
+  flutter_svg: ^2.5.1
   # The schema type `a2ui_core` takes for a catalog's components. Only
   # `lib/src/core/` uses it, as it does `a2ui_core`.
   json_schema_builder: ^0.1.7
@@ -62,7 +62,7 @@ dependencies:
 
 dev_dependencies:
   # Golden tests, as in the core package.
-  alchemist: ^0.14.0
+  alchemist: ^0.15.0
   flutter_test:
     sdk: flutter
   # The audio tests stand in for the audio plugin.
