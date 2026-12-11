@@ -33,4 +33,4 @@ dev_dependencies:
   # workspace, the package the suites run against.
   stream_chat_flutter_ai_a2ui: any
   # Reads the A2UI conformance suites, which are YAML.
-  yaml: ^3.1.3
+  yaml: ^3.1.4

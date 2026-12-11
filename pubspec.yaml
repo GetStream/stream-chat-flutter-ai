@@ -18,7 +18,7 @@ workspace:
   - packages/stream_chat_flutter_ai_openui_conformance
 
 dev_dependencies:
-  melos: ^8.10.1
+  melos: ^8.10.2
 
 melos:
   categories:

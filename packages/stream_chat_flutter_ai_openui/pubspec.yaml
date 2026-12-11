@@ -41,11 +41,11 @@ dependencies:
   # and this constraint together.
   stream_chat_flutter_ai: ^0.3.0
   # The sort key `@Sort` orders text by, folding case and accents.
-  stream_core: ^0.5.2
+  stream_core: ^0.5.3
   # Stream's design system: the theme tokens and the components OpenUI
   # components are drawn with, so an app's component builders apply to them
   # too.
-  stream_core_flutter: ^0.5.4
+  stream_core_flutter: ^0.5.5
 
 dev_dependencies:
   flutter_test:
