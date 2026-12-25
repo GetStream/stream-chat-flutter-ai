@@ -27,7 +27,7 @@ jobs:
   # everything; drafts run nothing.
   gate:
     name: Check Relevant Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@46fa59f288d5e55fdfa40350bf721e35b4853d03 # main
     with:
       paths: |
         packages/**
@@ -48,7 +48,7 @@ jobs:
           persist-credentials: false
 
       - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
@@ -81,7 +81,7 @@ jobs:
           persist-credentials: false
 
       - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
 
       - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
